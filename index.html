@@ -6260,8 +6260,8 @@ CREATE POLICY "Users manage own conversations" ON public.nawah_conversations
       return `تعذر إتمام طلب Gemini (HTTP ${status}). ${safeMsg}`;
     }
 
-    function resolveBackendProxyUrl() {
-      const configured = (state.backendProxyUrl || '').trim();
+    function resolveBackendProxyUrl(overrideUrl) {
+      const configured = (typeof overrideUrl === 'string' ? overrideUrl : (state.backendProxyUrl || '')).trim();
       if (configured && /^(https?:\/\/|\/)/i.test(configured)) {
         if (configured.startsWith('http://') && !/^http:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(configured)) {
           return '';
@@ -6269,6 +6269,38 @@ CREATE POLICY "Users manage own conversations" ON public.nawah_conversations
         return configured;
       }
       return '';
+    }
+
+    function isSupabaseProxyUrl(url) {
+      const u = String(url || '').trim();
+      return /\.supabase\.co(\/|$)/i.test(u) || /\/functions\/v1\//i.test(u);
+    }
+
+    function buildBackendProxyHeaders(proxyUrl) {
+      const headers = { 'Content-Type': 'application/json' };
+      if (isSupabaseProxyUrl(proxyUrl)) {
+        const anonKey = (state.cloudConfig?.key || document.getElementById('cloudKeyInput')?.value || '').trim();
+        const userJwt = (state.userAuth?.accessToken || '').trim();
+        const bearer = userJwt || anonKey;
+        if (anonKey) headers['apikey'] = anonKey;
+        if (bearer) headers['Authorization'] = `Bearer ${bearer}`;
+      }
+      return headers;
+    }
+
+    function formatProxyNetworkError(proxyUrl, err) {
+      if (err?.name === 'AbortError') {
+        return 'انتهت مهلة الاتصال بالخادم الوسيط (Timeout). حاول مرة أخرى أو تحقق من استجابة الخادم.';
+      }
+      const proto = (typeof window !== 'undefined' && window.location && window.location.protocol) ? window.location.protocol : '';
+      const isLocalFile = proto === 'file:' || proto === 'content:';
+      const supaHint = isSupabaseProxyUrl(proxyUrl)
+        ? ' وإذا كانت دالة Supabase مفعّلاً بها Verify JWT فتأكد من إرسال ترويسات CORS (authorization, apikey, content-type) ومفتاح Anon أو تعطيل Verify JWT.'
+        : '';
+      if (isLocalFile) {
+        return `تعذر الاتصال بالخادم الوسيط (Failed to fetch): الصفحة مفتوحة محلياً عبر (${proto}) مما قد يمنع طلبات CORS. افتح التطبيق عبر رابط HTTPS أو خادم محلي وتأكد من تفعيل CORS في الخادم الوسيط.${supaHint}`;
+      }
+      return `تعذر الاتصال الشبكي بالخادم الوسيط (Failed to fetch): تحقق من صحة رابط Backend Proxy، وتفعيل CORS (Access-Control-Allow-Origin وOPTIONS)، واتصالك بالإنترنت.${supaHint}`;
     }
 
 
@@ -6369,17 +6401,33 @@ CREATE POLICY "Users manage own conversations" ON public.nawah_conversations
       const key = (state.geminiApiKey || '').trim();
       const proxyUrl = resolveBackendProxyUrl();
       if (proxyUrl && (!key || (state.backendProxyUrl || '').trim())) {
-        const pRes = await fetchWithTimeout(proxyUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ model: validModel, ...makePayload(useSearch) })
-        }, 30000);
-        const pData = await pRes.json().catch(() => ({}));
-        if (!pRes.ok) throw new Error(pData?.error || formatGeminiHttpError(pRes.status));
+        let pRes;
+        try {
+          pRes = await fetchWithTimeout(proxyUrl, {
+            method: 'POST',
+            mode: 'cors',
+            headers: buildBackendProxyHeaders(proxyUrl),
+            body: JSON.stringify({ model: validModel, ...makePayload(useSearch) })
+          }, 30000);
+        } catch (netErr) {
+          throw new Error(formatProxyNetworkError(proxyUrl, netErr));
+        }
+        const rawBody = await pRes.text().catch(() => '');
+        let pData = {};
+        try { pData = rawBody ? JSON.parse(rawBody) : {}; } catch (e) { pData = {}; }
+        if (!pRes.ok) {
+          const errMsg = typeof pData?.error === 'string'
+            ? pData.error
+            : (pData?.error?.message || pData?.message || pData?.msg || '');
+          if (pRes.status === 401 && isSupabaseProxyUrl(proxyUrl)) {
+            throw new Error(`رفضت دالة Supabase الطلب لعدم توفر مصادقة JWT صالحة (401). أدخل مفتاح Supabase Anon Public Key في إعدادات المزامنة السحابية أو سجّل الدخول عبر Supabase Auth، أو عطّل Verify JWT للدالة.${errMsg ? ' (' + redactSecrets(errMsg) + ')' : ''}`);
+          }
+          throw new Error(errMsg ? redactSecrets(errMsg) : formatGeminiHttpError(pRes.status));
+        }
         const partsArr = pData?.candidates?.[0]?.content?.parts || [];
-        const text = pData.text || partsArr.filter(p => !p.thought && p.text).map(p => p.text).join('') || '';
+        const text = pData.text || partsArr.filter(p => !p.thought && p.text).map(p => p.text).join('') || (!Object.keys(pData).length ? rawBody.trim() : '');
         if (onStreamChunk && text) onStreamChunk(text);
-        return { text: text || 'لم يتم إرجاع نص من النموذج.', tokens: pData.tokens || 300, sources: pData.sources || [] };
+        return { text: text || 'لم يتم إرجاع نص من النموذج.', tokens: pData.tokens || pData?.usageMetadata?.totalTokenCount || 300, sources: pData.sources || [] };
       }
 
       if (!key) return null;
@@ -7477,7 +7525,7 @@ CREATE POLICY "Users manage own conversations" ON public.nawah_conversations
           try {
             let rawCode = '';
             let tok = 220;
-            if (state.geminiApiKey && state.geminiApiKey.trim()) {
+            if ((state.geminiApiKey && state.geminiApiKey.trim()) || resolveBackendProxyUrl()) {
               const out = await callGeminiAPI(`المهمة: ${task} بلغة ${lang}. الوصف: ${prompt}. أعد الكود فقط بشكل نظيف.`, 'gemini-2.5-flash', 'مبرمج خبير', [{ role: 'user', text: `المهمة: ${task} بلغة ${lang}. الوصف: ${prompt}. أعد الكود فقط بشكل واضح.` }]);
               rawCode = out.text;
               tok = out.tokens;
@@ -7643,15 +7691,62 @@ CREATE POLICY "Users manage own conversations" ON public.nawah_conversations
       });
       document.getElementById('testGeminiKeyBtn')?.addEventListener('click', async () => {
         const testKey = (document.getElementById('geminiKeyInput').value || '').trim();
+        const rawProxy = (document.getElementById('backendProxyInput')?.value || '').trim();
+        const testProxy = resolveBackendProxyUrl(rawProxy);
         const box = document.getElementById('apiTestResult');
         if (!box) return;
         box.classList.remove('hidden', 'bg-emerald-500/10', 'border-emerald-500/30', 'text-emerald-400', 'bg-rose-500/10', 'border-rose-500/30', 'text-rose-400');
-        if (!testKey) {
+        if (rawProxy && !testProxy) {
           box.className = 'text-xs p-2.5 rounded-xl border bg-rose-500/10 border-rose-500/30 text-rose-400';
-          box.textContent = 'أدخل مفتاح Gemini API أولاً للاختبار.';
+          box.textContent = 'رابط Backend Proxy غير صالح: يجب أن يبدأ بـ https:// (أو http://localhost للتشغيل المحلي أو مسار نسبي /).';
+          return;
+        }
+        if (!testProxy && !testKey) {
+          box.className = 'text-xs p-2.5 rounded-xl border bg-rose-500/10 border-rose-500/30 text-rose-400';
+          box.textContent = 'أدخل مفتاح Gemini API أو رابط Backend Proxy أولاً للاختبار.';
+          return;
+        }
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          box.className = 'text-xs p-2.5 rounded-xl border bg-rose-500/10 border-rose-500/30 text-rose-400';
+          box.textContent = '❌ لا يوجد اتصال بالإنترنت حالياً.';
           return;
         }
         box.className = 'text-xs p-2.5 rounded-xl border bg-indigo-500/10 border-indigo-500/30 text-indigo-300';
+        if (testProxy) {
+          box.textContent = 'جاري اختبار الاتصال بالخادم الوسيط (Backend Proxy)...';
+          try {
+            const targetModel = normalizeModelId(document.getElementById('modelSelect')?.value || 'gemini-3.5-flash-lite');
+            let r;
+            try {
+              r = await fetchWithTimeout(testProxy, {
+                method: 'POST',
+                mode: 'cors',
+                headers: buildBackendProxyHeaders(testProxy),
+                body: JSON.stringify({ model: targetModel, contents: [{ role: 'user', parts: [{ text: 'قل مرحباً باختصار' }] }] })
+              }, 20000);
+            } catch (netErr) {
+              throw new Error(formatProxyNetworkError(testProxy, netErr));
+            }
+            const rawBody = await r.text().catch(() => '');
+            let d = {};
+            try { d = rawBody ? JSON.parse(rawBody) : {}; } catch (e) { d = {}; }
+            if (!r.ok) {
+              const errMsg = typeof d?.error === 'string' ? d.error : (d?.error?.message || d?.message || d?.msg || '');
+              if (r.status === 401 && isSupabaseProxyUrl(testProxy)) {
+                throw new Error(`رفضت دالة Supabase الطلب لعدم توفر مصادقة JWT صالحة (401). أدخل مفتاح Supabase Anon Public Key في إعدادات المزامنة السحابية أو سجّل الدخول عبر Supabase Auth، أو عطّل Verify JWT للدالة.${errMsg ? ' (' + redactSecrets(errMsg) + ')' : ''}`);
+              }
+              throw new Error(errMsg ? redactSecrets(errMsg) : formatGeminiHttpError(r.status));
+            }
+            const partsArr = d?.candidates?.[0]?.content?.parts || [];
+            const reply = d.text || partsArr.filter(p => !p.thought && p.text).map(p => p.text).join('') || (!Object.keys(d).length && rawBody.trim() ? rawBody.trim() : 'OK');
+            box.className = 'text-xs p-2.5 rounded-xl border bg-emerald-500/10 border-emerald-500/30 text-emerald-400';
+            box.textContent = `✅ الاتصال بالخادم الوسيط نجح (${targetModel})! الرد: ${String(reply).slice(0, 80)}`;
+          } catch (err) {
+            box.className = 'text-xs p-2.5 rounded-xl border bg-rose-500/10 border-rose-500/30 text-rose-400';
+            box.textContent = `❌ ${redactSecrets(err.message || 'فشل الاتصال بالخادم الوسيط')}`;
+          }
+          return;
+        }
         box.textContent = 'جاري اختبار الاتصال بـ Google Gemini API...';
         try {
           let targetModel = 'gemini-3.5-flash-lite';
@@ -7975,7 +8070,7 @@ const iv=setInterval(()=>{
         else if (q.includes('طوب') || q.includes('كرة') || q.includes('brick')) gType = 'bricks';
         else if (q.includes('جري') || q.includes('عقبات') || q.includes('قفز') || q.includes('run')) gType = 'runner';
 
-        if (state.geminiApiKey && state.geminiApiKey.trim() && prompt) {
+        if (((state.geminiApiKey && state.geminiApiKey.trim()) || resolveBackendProxyUrl()) && prompt) {
           showToast('جاري بناء اللعبة عبر Gemini API...', 'info');
           try {
             const out = await callGeminiAPI(`أنشئ لعبة HTML5 Canvas كاملة في ملف HTML واحد قابل للتشغيل فوراً بدون مكتبات خارجية. الفكرة: ${prompt}. الصعوبة: ${diff}. أعد كود HTML الكامل فقط بدون شرح.`, 'gemini-2.5-flash-lite', 'مطور ألعاب محترف', [{ role: 'user', text: `أنشئ لعبة HTML5 Canvas كاملة في ملف HTML واحد: ${prompt}` }]);
@@ -9914,7 +10009,7 @@ const iv=setInterval(()=>{
         const prompt = `بناءً على محتوى الملف (${currentAnalyzedFile.name}) فقط:\n${questionText}${statsNote}\n\nمحتوى الملف:\n${currentAnalyzedFile.text.slice(0, 14000)}`;
         try {
           let ans = '';
-          if (state.geminiApiKey && state.geminiApiKey.trim()) {
+          if ((state.geminiApiKey && state.geminiApiKey.trim()) || resolveBackendProxyUrl()) {
             const r = await callGeminiAPI(prompt, 'gemini-2.5-flash-lite', 'محلل بيانات ومستندات خبير', [{ role: 'user', text: prompt }]);
             ans = r.text;
           } else {
@@ -10052,7 +10147,7 @@ const iv=setInterval(()=>{
         consoleEl.innerHTML = '<div class="text-sky-400 text-xs font-bold">⏳ جاري تحليل وشرح الكود...</div>';
         const prompt = `اشرح هذا الكود المكتوب بلغة ${lang} بالتفصيل: الهدف العام، شرح الدوال والخطوات الرئيسية، والتعقيد الزمني إن وجد:\n\n${code.slice(0, 8000)}`;
         try {
-          const out = (state.geminiApiKey && state.geminiApiKey.trim())
+          const out = ((state.geminiApiKey && state.geminiApiKey.trim()) || resolveBackendProxyUrl())
             ? (await callGeminiAPI(prompt, 'gemini-2.5-flash-lite', 'مبرمج خبير', [{ role: 'user', text: prompt }])).text
             : await callFreePublicAI(prompt, 'مبرمج خبير', [{ role: 'user', text: prompt }]);
           consoleEl.innerHTML = `<div class="prose prose-sm dark:prose-invert max-w-none text-xs leading-relaxed">${formatAiText(redactSecrets(out))}</div>`;
@@ -10079,7 +10174,7 @@ const iv=setInterval(()=>{
 
 ${code.slice(0, 8000)}`;
         try {
-          const out = (state.geminiApiKey && state.geminiApiKey.trim())
+          const out = ((state.geminiApiKey && state.geminiApiKey.trim()) || resolveBackendProxyUrl())
             ? (await callGeminiAPI(prompt, 'gemini-2.5-flash-lite', 'مبرمج خبير ومراجع أمني', [{ role: 'user', text: prompt }])).text
             : await callFreePublicAI(prompt, 'مبرمج خبير', [{ role: 'user', text: prompt }]);
           const codeMatch = out.match(/```[a-zA-Z0-9+#]*\n([\s\S]*?)```/);
@@ -10116,7 +10211,7 @@ ${code.slice(0, 8000)}`;
         consoleEl.innerHTML = localBox + '<div class="text-sky-400 text-xs font-bold mt-2">⏳ جاري تحليل المعمارية عبر الذكاء الاصطناعي...</div>';
         const prompt = `حلّل بنية المشروع البرمجي التالي: حدد المعمارية، نقاط الدخول، الاعتماديات، وأي مشاكل أو تحسينات مقترحة.\nشجرة الملفات:\n${treeText}\n\nمقتطفات من الملفات:\n${samples}`;
         try {
-          const out = (state.geminiApiKey && state.geminiApiKey.trim())
+          const out = ((state.geminiApiKey && state.geminiApiKey.trim()) || resolveBackendProxyUrl())
             ? (await callGeminiAPI(prompt, 'gemini-2.5-flash-lite', 'مهندس برمجيات ومعماري أنظمة', [{ role: 'user', text: prompt }])).text
             : await callFreePublicAI(prompt, 'مهندس برمجيات', [{ role: 'user', text: prompt }]);
           consoleEl.innerHTML = localBox + `<div class="p-3 rounded-xl bg-slate-50 dark:bg-[#151a24] border border-slate-200 dark:border-white/[0.08] text-xs leading-relaxed">${formatAiText(redactSecrets(out))}</div>`;
