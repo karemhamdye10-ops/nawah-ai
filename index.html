@@ -583,6 +583,10 @@
             <i data-lucide="compass" class="w-4 h-4 shrink-0"></i>
             <span class="sidebar-label truncate">نظرة عامة والباقات</span>
           </button>
+          <button type="button" data-nav="settings" data-tooltip="الإعدادات والحساب" class="nav-btn sidebar-item w-full text-right px-2.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2.5 transition">
+            <i data-lucide="settings" class="w-4 h-4 shrink-0"></i>
+            <span class="sidebar-label truncate">الإعدادات</span>
+          </button>
         </nav>
       </div>
 
@@ -1851,6 +1855,148 @@
       </div>
     </section>
 
+    <!-- VIEW: SETTINGS (UNIFIED) -->
+    <section id="view-settings" class="view-section hidden">
+      <div class="max-w-5xl mx-auto p-4 sm:p-6 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2.5">
+              <i data-lucide="settings" class="w-6 h-6 text-sky-400"></i>
+              <span>إعدادات المنصة والحساب</span>
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+              إدارة الحساب، الربط المباشر بـ Google، اتصال Gemini والوكيل الآمن، المظهر، الذاكرة، والمزامنة السحابية في مكان واحد.
+            </p>
+          </div>
+          <span id="settingsAuthStatusBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 dark:bg-[#151a24] border border-slate-200 dark:border-white/[0.08] text-slate-500 dark:text-slate-300">
+            جلسة محلية (غير مسجل الدخول)
+          </span>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-5">
+          <!-- Card 1: Account & Google One-Click -->
+          <div class="p-5 rounded-2xl bg-white dark:bg-[#0f131b] border border-slate-200 dark:border-white/[0.08] space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-bold text-base flex items-center gap-2">
+                <i data-lucide="shield-check" class="w-5 h-5 text-emerald-400"></i>
+                <span>الحساب والمصادقة (Supabase Auth)</span>
+              </h3>
+            </div>
+
+            <!-- Google One-Click Sign-In + Confirmation -->
+            <div class="p-3.5 rounded-xl bg-sky-500/5 border border-sky-500/20 space-y-2.5">
+              <div class="text-xs font-bold text-slate-700 dark:text-slate-200">الربط المباشر بحساب Google (نقرة واحدة + تأكيد)</div>
+              <button id="settingsGoogleLoginBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-slate-50 text-slate-900 border border-slate-300 font-bold text-xs flex items-center justify-center gap-2.5 shadow-sm transition">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.52 12.27c0-.85-.08-1.68-.22-2.48H12v4.69h6.46a5.52 5.52 0 0 1-2.39 3.62v3.01h3.87c2.26-2.08 3.58-5.15 3.58-8.84z"/><path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.94-2.91l-3.87-3.01c-1.07.72-2.44 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.27v3.11A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.27 14.27A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.37-2.27V6.62H1.27A12 12 0 0 0 0 12c0 1.94.46 3.77 1.27 5.38l4-3.11z"/><path fill="#EA4335" d="M12 4.77c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.27 6.62l4 3.11C6.22 6.88 8.87 4.77 12 4.77z"/></svg>
+                <span>تسجيل الدخول عبر Google بنقرة واحدة</span>
+              </button>
+              <div id="settingsGoogleConfirmBox" class="hidden p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 space-y-2">
+                <p class="text-[11px] text-amber-200 leading-relaxed">
+                  سيتم تحويلك إلى صفحة Google الآمنة لتأكيد حسابك ثم إعادتك تلقائياً إلى المنصة مع مزامنة محادثاتك وذاكرتك.
+                </p>
+                <div class="flex gap-2">
+                  <button id="settingsGoogleConfirmGoBtn" type="button" class="flex-1 py-1.5 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">تأكيد المتابعة مع Google</button>
+                  <button id="settingsGoogleConfirmCancelBtn" type="button" class="py-1.5 px-3 rounded-lg border border-white/15 text-xs font-bold">إلغاء</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Email / Password Auth -->
+            <div class="space-y-2.5 pt-1">
+              <div class="text-xs font-bold text-slate-600 dark:text-slate-300">أو عبر البريد الإلكتروني وكلمة المرور</div>
+              <input id="settingsAuthEmail" type="email" dir="ltr" placeholder="name@example.com" class="w-full bg-slate-100 dark:bg-[#151a24] border border-slate-200 dark:border-white/[0.12] rounded-xl px-3.5 py-2 text-xs font-mono focus:outline-none focus:border-sky-400" />
+              <input id="settingsAuthPass" type="password" dir="ltr" placeholder="كلمة المرور (6 أحرف فأكثر)" class="w-full bg-slate-100 dark:bg-[#151a24] border border-slate-200 dark:border-white/[0.12] rounded-xl px-3.5 py-2 text-xs font-mono focus:outline-none focus:border-sky-400" />
+              <div class="flex flex-wrap gap-2">
+                <button id="settingsSignInBtn" type="button" class="flex-1 py-2 px-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs transition">تسجيل الدخول</button>
+                <button id="settingsSignUpBtn" type="button" class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition">إنشاء حساب جديد</button>
+                <button id="settingsSignOutBtn" type="button" class="hidden py-2 px-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30 font-bold text-xs transition">تسجيل الخروج</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 2: Gemini & Backend Proxy -->
+          <div class="p-5 rounded-2xl bg-white dark:bg-[#0f131b] border border-slate-200 dark:border-white/[0.08] space-y-4">
+            <h3 class="font-bold text-base flex items-center gap-2">
+              <i data-lucide="key" class="w-5 h-5 text-sky-400"></i>
+              <span>اتصال Gemini API وخادم الوكيل الآمن</span>
+            </h3>
+            <div class="space-y-2.5">
+              <div>
+                <label class="block text-xs font-bold mb-1">رابط خادم الوكيل الآمن (Backend Proxy HTTPS)</label>
+                <input id="settingsProxyUrlInput" type="url" dir="ltr" placeholder="https://ovlavemleeohtqwtbsho.supabase.co/functions/v1/gemini-proxy" class="w-full bg-slate-100 dark:bg-[#151a24] border border-slate-200 dark:border-white/[0.12] rounded-xl px-3.5 py-2 text-xs font-mono focus:outline-none focus:border-sky-400" />
+                <p class="text-[11px] text-slate-400 mt-1">مربوط افتراضياً بـ <code>gemini-proxy</code>؛ مفتاح Gemini محفوظ على الخادم ولا يُكشف في المتصفح.</p>
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">مفتاح Gemini API (اختياري للاستخدام المباشر)</label>
+                <input id="settingsGeminiKeyInput" type="password" dir="ltr" placeholder="اتركه فارغاً عند استخدام Backend Proxy" class="w-full bg-slate-100 dark:bg-[#151a24] border border-slate-200 dark:border-white/[0.12] rounded-xl px-3.5 py-2 text-xs font-mono focus:outline-none focus:border-sky-400" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">مفتاح بحث الويب Tavily (اختياري)</label>
+                <input id="settingsTavilyKeyInput" type="password" dir="ltr" placeholder="tvly-..." class="w-full bg-slate-100 dark:bg-[#151a24] border border-slate-200 dark:border-white/[0.12] rounded-xl px-3.5 py-2 text-xs font-mono focus:outline-none focus:border-sky-400" />
+              </div>
+            </div>
+            <div id="settingsApiTestResult" class="hidden text-xs p-2.5 rounded-xl border"></div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <button id="settingsClearApiBtn" type="button" class="text-xs text-rose-400 font-bold hover:underline">مسح المفتاح المحلي</button>
+              <div class="flex gap-2">
+                <button id="settingsTestProxyBtn" type="button" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">اختبار الاتصال</button>
+                <button id="settingsSaveApiBtn" type="button" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold">حفظ الإعدادات</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 3: Appearance & Memory Preferences -->
+          <div class="p-5 rounded-2xl bg-white dark:bg-[#0f131b] border border-slate-200 dark:border-white/[0.08] space-y-4">
+            <h3 class="font-bold text-base flex items-center gap-2">
+              <i data-lucide="sliders" class="w-5 h-5 text-violet-400"></i>
+              <span>المظهر والذاكرة الذكية</span>
+            </h3>
+            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-[#151a24]">
+              <div>
+                <div class="text-xs font-bold">مظهر الواجهة</div>
+                <div class="text-[11px] text-slate-400">التبديل بين الوضع الداكن والفاتح</div>
+              </div>
+              <button id="settingsThemeToggleBtn" type="button" class="px-3 py-1.5 rounded-xl bg-sky-500/15 text-sky-400 border border-sky-500/30 text-xs font-bold">تبديل المظهر</button>
+            </div>
+            <div class="space-y-2.5 text-xs">
+              <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-[#151a24] cursor-pointer">
+                <span class="font-semibold">تفعيل الذاكرة طويلة المدى</span>
+                <input id="settingsMemEnabledChk" type="checkbox" class="accent-sky-500 w-4 h-4" />
+              </label>
+              <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-[#151a24] cursor-pointer">
+                <span class="font-semibold">استخراج الحقائق والتفضيلات تلقائياً</span>
+                <input id="settingsMemAutoExtractChk" type="checkbox" class="accent-sky-500 w-4 h-4" />
+              </label>
+              <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-[#151a24] cursor-pointer">
+                <span class="font-semibold">حقن الذاكرة في المحادثات</span>
+                <input id="settingsMemInjectChk" type="checkbox" class="accent-sky-500 w-4 h-4" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Card 4: Cloud Sync & Backup -->
+          <div class="p-5 rounded-2xl bg-white dark:bg-[#0f131b] border border-slate-200 dark:border-white/[0.08] space-y-4">
+            <h3 class="font-bold text-base flex items-center gap-2">
+              <i data-lucide="database" class="w-5 h-5 text-cyan-400"></i>
+              <span>المزامنة السحابية والنسخ الاحتياطي</span>
+            </h3>
+            <div class="space-y-2">
+              <input id="settingsCloudUrlInput" type="url" dir="ltr" placeholder="https://ovlavemleeohtqwtbsho.supabase.co" class="w-full bg-slate-100 dark:bg-[#151a24] border border-slate-200 dark:border-white/[0.12] rounded-xl px-3.5 py-2 text-xs font-mono focus:outline-none focus:border-cyan-400" />
+              <input id="settingsCloudKeyInput" type="password" dir="ltr" placeholder="Supabase Anon Key (مضبوط افتراضياً)" class="w-full bg-slate-100 dark:bg-[#151a24] border border-slate-200 dark:border-white/[0.12] rounded-xl px-3.5 py-2 text-xs font-mono focus:outline-none focus:border-cyan-400" />
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="settingsSyncNowBtn" type="button" class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">مزامنة الآن مع Supabase</button>
+              <button id="settingsExportJsonBtn" type="button" class="py-2 px-3 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-400 border border-sky-500/30 text-xs font-bold transition">تصدير JSON</button>
+              <button id="settingsCopySqlBtn" type="button" class="py-2 px-3 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-400 border border-cyan-500/30 text-xs font-bold transition">نسخ SQL</button>
+            </div>
+            <p class="text-[11px] text-slate-400 leading-relaxed">
+              تُحفظ البيانات محلياً دائماً، وعند تسجيل الدخول تُزامَن المحادثات والذكريات وأحداث التعلّم مع جداول Supabase المحمية بـ RLS.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
   
     </main>
   </div>
@@ -2355,7 +2501,7 @@
       selectedPlan: 'الباقة المجانية',
       geminiApiKey: '',
       tavilyApiKey: '',
-      backendProxyUrl: '',
+      backendProxyUrl: 'https://ovlavemleeohtqwtbsho.supabase.co/functions/v1/gemini-proxy',
       skillsConfig: {
         autoSelect: true,
         pinnedSkillId: 'auto',
@@ -2363,7 +2509,7 @@
         disabledSkillIds: []
       },
       activeUserId: 'local_default',
-      userAuth: { email: '', accessToken: '', userId: '' },
+      userAuth: { email: '', accessToken: '', refreshToken: '', expiresAt: 0, userId: '' },
       userProfiles: {},
       memoryConfig: {
         enabled: false,
@@ -2622,10 +2768,51 @@
                 messageCounter: Number(parsed.selfEvaluation.messageCounter) || 0
               }
             : JSON.parse(JSON.stringify(DEFAULT_STATE.selfEvaluation));
-          return { ...DEFAULT_STATE, ...parsed, geminiApiKey: '', tavilyApiKey: '', cloudConfig: safeCloud, evolutionLogs: safeEvo, externalKnowledge: safeEk, autonomousLearning: safeAl, skillEvolution: safeSkillEvo, selfEvaluation: safeSelfEval };
+          const mergedState = { ...DEFAULT_STATE, ...parsed, geminiApiKey: '', tavilyApiKey: '', cloudConfig: safeCloud, evolutionLogs: safeEvo, externalKnowledge: safeEk, autonomousLearning: safeAl, skillEvolution: safeSkillEvo, selfEvaluation: safeSelfEval };
+          const savedSession = loadSupabaseSession();
+          if (savedSession && savedSession.accessToken) {
+            mergedState.userAuth = {
+              email: savedSession.email || mergedState.userAuth?.email || '',
+              accessToken: savedSession.accessToken || '',
+              refreshToken: savedSession.refreshToken || '',
+              expiresAt: Number(savedSession.expiresAt) || 0,
+              userId: savedSession.userId || mergedState.userAuth?.userId || ''
+            };
+          }
+          return mergedState;
         }
       } catch (e) {}
       return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    const SUPABASE_SESSION_STORAGE_KEY = 'nawah_supabase_session_v1';
+
+    function saveSupabaseSession(auth) {
+      try {
+        if (auth && auth.accessToken) {
+          localStorage.setItem(SUPABASE_SESSION_STORAGE_KEY, JSON.stringify({
+            email: auth.email || '',
+            accessToken: auth.accessToken || '',
+            refreshToken: auth.refreshToken || '',
+            expiresAt: Number(auth.expiresAt) || 0,
+            userId: auth.userId || ''
+          }));
+        }
+      } catch (e) {}
+    }
+
+    function loadSupabaseSession() {
+      try {
+        const raw = localStorage.getItem(SUPABASE_SESSION_STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object' && parsed.accessToken) return parsed;
+      } catch (e) {}
+      return null;
+    }
+
+    function clearSupabaseSession() {
+      try { localStorage.removeItem(SUPABASE_SESSION_STORAGE_KEY); } catch (e) {}
     }
 
     function sanitizeStateForExport(s) {
@@ -2633,7 +2820,7 @@
       clone.geminiApiKey = '';
       clone.tavilyApiKey = '';
       if (clone.cloudConfig) clone.cloudConfig.key = '';
-      if (clone.userAuth) clone.userAuth.accessToken = '';
+      if (clone.userAuth) { clone.userAuth.accessToken = ''; clone.userAuth.refreshToken = ''; }
       if (Array.isArray(clone.apiKeys)) {
         clone.apiKeys = clone.apiKeys.map(k => ({ ...k, key: k.key ? k.key.slice(0, 10) + '••••(REDACTED)' : '' }));
       }
@@ -2733,7 +2920,8 @@
         files: 'تحليل الملفات والبيانات',
         games: 'منشئ الألعاب',
         dashboard: 'لوحة التحكم و RAG',
-        home: 'نظرة عامة والباقات'
+        home: 'نظرة عامة والباقات',
+        settings: 'الإعدادات والحساب'
       };
       const lblEl = document.getElementById('activeViewLabel');
       if (lblEl) lblEl.textContent = viewLabels[viewName] || 'نواة AI';
@@ -2758,6 +2946,9 @@
       document.getElementById('mobileMenu').classList.add('hidden');
       if (viewName === 'dashboard') {
         renderDashboard();
+      }
+      if (viewName === 'settings' && typeof syncSettingsViewUI === 'function') {
+        syncSettingsViewUI();
       }
       saveState();
     }
@@ -3027,6 +3218,19 @@
             if (typeof NawahEvolutionEngine !== 'undefined') {
               const res = NawahEvolutionEngine.rateMessage(thread.id, idx, val);
               if (res.updated) {
+                if (typeof NawahLearningSync !== 'undefined' && res.rating) {
+                  const ratedMsg = thread.messages[idx];
+                  const prevUser = idx > 0 ? thread.messages[idx - 1] : null;
+                  NawahLearningSync.logRating({
+                    threadId: thread.id,
+                    messageIndex: idx,
+                    userPrompt: prevUser?.text || '',
+                    aiResponse: ratedMsg?.text || '',
+                    rating: res.rating,
+                    modelId: thread.model,
+                    skillId: ratedMsg?.usedSkillId || ''
+                  });
+                }
                 renderChatMessages();
                 if (typeof renderEvolutionManager === 'function') renderEvolutionManager();
                 if (res.rating === 'helpful') showToast('تم تسجيل تقييم: إجابة مفيدة', 'success');
@@ -5410,9 +5614,11 @@ ${clean.slice(0, 4500)}
       }
     };
 
+    const SUPABASE_PROJECT_URL = 'https://ovlavemleeohtqwtbsho.supabase.co';
+
     const NAWAH_SUPABASE_RLS_SQL = `-- 1) جدول الذكريات طويلة المدى
 CREATE TABLE IF NOT EXISTS public.nawah_memories (
-  id TEXT PRIMARY KEY,
+  id TEXT NOT NULL,
   user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   category TEXT NOT NULL DEFAULT 'preference',
   mem_key TEXT NOT NULL,
@@ -5420,30 +5626,226 @@ CREATE TABLE IF NOT EXISTS public.nawah_memories (
   importance REAL NOT NULL DEFAULT 0.8,
   source_thread_id TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (user_id, id)
 );
 
 -- 2) جدول المحادثات المعزولة لكل مستخدم
 CREATE TABLE IF NOT EXISTS public.nawah_conversations (
-  id TEXT PRIMARY KEY,
+  id TEXT NOT NULL,
   user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
-  title TEXT NOT NULL,
-  model TEXT NOT NULL,
-  persona TEXT NOT NULL,
+  title TEXT NOT NULL DEFAULT 'محادثة جديدة',
+  model TEXT NOT NULL DEFAULT 'gemini-3.5-flash-lite',
+  persona TEXT NOT NULL DEFAULT 'مساعد عام',
   messages JSONB NOT NULL DEFAULT '[]'::jsonb,
   context JSONB NOT NULL DEFAULT '{}'::jsonb,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (user_id, id)
+);
+
+-- 3) جدول بيانات التعلّم والتقييم (Learning Engine Events)
+CREATE TABLE IF NOT EXISTS public.learning_events (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  event_type TEXT NOT NULL CHECK (event_type IN ('chat_turn', 'rating', 'correction')),
+  thread_id TEXT,
+  message_index INTEGER,
+  user_prompt TEXT NOT NULL,
+  ai_response TEXT,
+  model_id TEXT,
+  skill_id TEXT,
+  persona TEXT,
+  rag_hits_count INTEGER NOT NULL DEFAULT 0,
+  memory_hits_count INTEGER NOT NULL DEFAULT 0,
+  web_search_used BOOLEAN NOT NULL DEFAULT FALSE,
+  tokens_used INTEGER,
+  latency_ms INTEGER,
+  rating TEXT CHECK (rating IN ('helpful', 'inaccurate') OR rating IS NULL),
+  correction_text TEXT,
+  metadata JSONB NOT NULL DEFAULT '{}'::jsonb,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 3) تفعيل سياسات عزل الصفوف (Row Level Security)
+-- 4) تفعيل سياسات عزل الصفوف (Row Level Security)
 ALTER TABLE public.nawah_memories ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.nawah_conversations ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.learning_events ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY "Users manage own memories" ON public.nawah_memories
-  FOR ALL USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
+  FOR ALL TO authenticated USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
 
 CREATE POLICY "Users manage own conversations" ON public.nawah_conversations
-  FOR ALL USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);`;
+  FOR ALL TO authenticated USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
+
+CREATE POLICY "Users manage own learning events" ON public.learning_events
+  FOR ALL TO authenticated USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);`;
+
+    const NawahLearningSync = {
+      getAuthContext() {
+        const url = (state.cloudConfig?.url || document.getElementById('cloudUrlInput')?.value || SUPABASE_PROJECT_URL).trim().replace(/\/$/, '');
+        const key = (state.cloudConfig?.key || document.getElementById('cloudKeyInput')?.value || (typeof SUPABASE_PROXY_ANON_KEY !== 'undefined' ? SUPABASE_PROXY_ANON_KEY : '')).trim();
+        const token = (state.userAuth?.accessToken || '').trim();
+        const userId = (state.userAuth?.userId || '').trim();
+        if (!url || !key || !token || !userId || !/^[0-9a-f-]{36}$/i.test(userId)) return null;
+        return { url, key, token, userId };
+      },
+
+      sanitizeText(text, maxLen = 4000) {
+        const raw = typeof redactSecrets === 'function' ? redactSecrets(String(text || '')) : String(text || '');
+        if (typeof NawahMemoryEngine !== 'undefined' && NawahMemoryEngine.isSensitive(raw)) {
+          return '[REDACTED_SENSITIVE]';
+        }
+        return raw.slice(0, maxLen);
+      },
+
+      async postRest(path, body, prefer = 'return=minimal') {
+        const ctx = this.getAuthContext();
+        if (!ctx) return { skipped: true };
+        try {
+          const res = await fetchWithTimeout(`${ctx.url}${path}`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'apikey': ctx.key,
+              'Authorization': `Bearer ${ctx.token}`,
+              'Prefer': prefer
+            },
+            body: JSON.stringify(body)
+          }, 7000);
+          return { ok: res.ok, status: res.status };
+        } catch {
+          return { ok: false, status: 0 };
+        }
+      },
+
+      logChatTurn({ thread, messageIndex, userPrompt, aiResponse, modelId, skillId, persona, ragHitsCount = 0, memoryHitsCount = 0, webSearchUsed = false, tokensUsed = null, latencyMs = null } = {}) {
+        const ctx = this.getAuthContext();
+        if (!ctx || !userPrompt) return;
+        const row = {
+          user_id: ctx.userId,
+          event_type: 'chat_turn',
+          thread_id: thread?.id || null,
+          message_index: typeof messageIndex === 'number' ? messageIndex : null,
+          user_prompt: this.sanitizeText(userPrompt, 4000),
+          ai_response: this.sanitizeText(aiResponse, 8000),
+          model_id: String(modelId || '').slice(0, 80) || null,
+          skill_id: String(skillId || '').slice(0, 80) || null,
+          persona: String(persona || '').slice(0, 80) || null,
+          rag_hits_count: Number(ragHitsCount) || 0,
+          memory_hits_count: Number(memoryHitsCount) || 0,
+          web_search_used: Boolean(webSearchUsed),
+          tokens_used: Number.isFinite(Number(tokensUsed)) ? Number(tokensUsed) : null,
+          latency_ms: Number.isFinite(Number(latencyMs)) ? Number(latencyMs) : null
+        };
+        return this.postRest('/rest/v1/learning_events?on_conflict=user_id,event_type,thread_id,message_index', row, 'resolution=merge-duplicates,return=minimal');
+      },
+
+      logRating({ threadId, messageIndex, userPrompt, aiResponse, rating, modelId, skillId } = {}) {
+        const ctx = this.getAuthContext();
+        if (!ctx || !rating) return;
+        const row = {
+          user_id: ctx.userId,
+          event_type: 'rating',
+          thread_id: threadId || null,
+          message_index: typeof messageIndex === 'number' ? messageIndex : null,
+          user_prompt: this.sanitizeText(userPrompt || '(تقييم إجابة)', 4000),
+          ai_response: this.sanitizeText(aiResponse || '', 8000),
+          model_id: modelId || null,
+          skill_id: skillId || null,
+          rating: rating === 'helpful' ? 'helpful' : 'inaccurate'
+        };
+        return this.postRest('/rest/v1/learning_events?on_conflict=user_id,event_type,thread_id,message_index', row, 'resolution=merge-duplicates,return=minimal');
+      },
+
+      logCorrection({ threadId, msgIdx, userQuestion, aiResponse, correctionText } = {}) {
+        const ctx = this.getAuthContext();
+        if (!ctx || !correctionText) return;
+        const row = {
+          user_id: ctx.userId,
+          event_type: 'correction',
+          thread_id: threadId || null,
+          message_index: typeof msgIdx === 'number' ? msgIdx : null,
+          user_prompt: this.sanitizeText(userQuestion || '(تصحيح يدوي)', 4000),
+          ai_response: this.sanitizeText(aiResponse || '', 8000),
+          correction_text: this.sanitizeText(correctionText, 4000)
+        };
+        return this.postRest('/rest/v1/learning_events?on_conflict=user_id,event_type,thread_id,message_index', row, 'resolution=merge-duplicates,return=minimal');
+      },
+
+      syncConversation(thread) {
+        const ctx = this.getAuthContext();
+        if (!ctx || !thread?.id) return;
+        const cleanMsgs = (Array.isArray(thread.messages) ? thread.messages : []).slice(-60).map(m => ({
+          role: m.role,
+          text: this.sanitizeText(m.text, 6000),
+          feedback: m.feedback || null,
+          usedSkillId: m.usedSkillId || ''
+        }));
+        const row = {
+          id: String(thread.id),
+          user_id: ctx.userId,
+          title: this.sanitizeText(thread.title || 'محادثة جديدة', 200),
+          model: String(thread.model || 'gemini-3.5-flash-lite'),
+          persona: String(thread.persona || 'مساعد عام'),
+          messages: cleanMsgs,
+          context: thread.context && typeof thread.context === 'object' ? thread.context : {}
+        };
+        return this.postRest('/rest/v1/nawah_conversations?on_conflict=user_id,id', row, 'resolution=merge-duplicates,return=minimal');
+      },
+
+      async migrateLocalData() {
+        const ctx = this.getAuthContext();
+        if (!ctx) return { ok: false, reason: 'not_authenticated' };
+        let syncedThreads = 0, syncedMemories = 0, syncedCorrections = 0;
+
+        const threads = (Array.isArray(state.threads) ? state.threads : []).filter(t => Array.isArray(t.messages) && t.messages.length > 0);
+        if (threads.length > 0) {
+          const convRows = threads.slice(0, 30).map(t => ({
+            id: String(t.id),
+            user_id: ctx.userId,
+            title: this.sanitizeText(t.title || 'محادثة', 200),
+            model: String(t.model || 'gemini-3.5-flash-lite'),
+            persona: String(t.persona || 'مساعد عام'),
+            messages: t.messages.slice(-60).map(m => ({ role: m.role, text: this.sanitizeText(m.text, 6000), feedback: m.feedback || null })),
+            context: t.context && typeof t.context === 'object' ? t.context : {}
+          }));
+          const r = await this.postRest('/rest/v1/nawah_conversations?on_conflict=user_id,id', convRows, 'resolution=merge-duplicates,return=minimal');
+          if (r?.ok) syncedThreads = convRows.length;
+        }
+
+        const memories = typeof NawahMemoryEngine !== 'undefined' ? NawahMemoryEngine.getUserMemories() : [];
+        if (memories.length > 0) {
+          const memRows = memories.slice(0, 100).map(m => ({
+            id: String(m.id),
+            user_id: ctx.userId,
+            category: String(m.category || 'preference'),
+            mem_key: this.sanitizeText(m.key, 100),
+            mem_value: this.sanitizeText(m.value, 500),
+            importance: Number(m.importance) || 0.8,
+            source_thread_id: m.sourceThreadId || ''
+          }));
+          const r = await this.postRest('/rest/v1/nawah_memories?on_conflict=user_id,id', memRows, 'resolution=merge-duplicates,return=minimal');
+          if (r?.ok) syncedMemories = memRows.length;
+        }
+
+        const evoItems = (state.evolutionLogs?.items || []).slice(0, 50);
+        for (const it of evoItems) {
+          if (!it?.correctionText) continue;
+          const r = await this.postRest('/rest/v1/learning_events', {
+            user_id: ctx.userId,
+            event_type: 'correction',
+            user_prompt: this.sanitizeText(it.userQuestion || '(تصحيح محلي)', 4000),
+            ai_response: this.sanitizeText(it.aiResponse || '', 8000),
+            correction_text: this.sanitizeText(it.correctionText, 4000)
+          }, 'return=minimal');
+          if (r?.ok) syncedCorrections++;
+        }
+
+        return { ok: true, syncedThreads, syncedMemories, syncedCorrections };
+      }
+    };
 
 
     // ==================== EXTENSIBLE SKILLS ENGINE ====================
@@ -6260,8 +6662,8 @@ CREATE POLICY "Users manage own conversations" ON public.nawah_conversations
       return `تعذر إتمام طلب Gemini (HTTP ${status}). ${safeMsg}`;
     }
 
-    function resolveBackendProxyUrl(overrideUrl) {
-      const configured = (typeof overrideUrl === 'string' ? overrideUrl : (state.backendProxyUrl || '')).trim();
+    function resolveBackendProxyUrl() {
+      const configured = (state.backendProxyUrl || '').trim();
       if (configured && /^(https?:\/\/|\/)/i.test(configured)) {
         if (configured.startsWith('http://') && !/^http:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(configured)) {
           return '';
@@ -6271,36 +6673,18 @@ CREATE POLICY "Users manage own conversations" ON public.nawah_conversations
       return '';
     }
 
-    function isSupabaseProxyUrl(url) {
-      const u = String(url || '').trim();
-      return /\.supabase\.co(\/|$)/i.test(u) || /\/functions\/v1\//i.test(u);
-    }
+    const SUPABASE_PROXY_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im92bGF2ZW1sZWVvaHRxd3Ric2hvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxOTMyNzYsImV4cCI6MjExMjc2OTI3Nn0.uoR5j3Pyob9TBUjcWgygrGS2XTa_k1HK3Hd8V1QN9cw';
 
-    function buildBackendProxyHeaders(proxyUrl) {
+    function getBackendProxyHeaders(targetUrl = '') {
       const headers = { 'Content-Type': 'application/json' };
-      if (isSupabaseProxyUrl(proxyUrl)) {
-        const anonKey = (state.cloudConfig?.key || document.getElementById('cloudKeyInput')?.value || '').trim();
-        const userJwt = (state.userAuth?.accessToken || '').trim();
-        const bearer = userJwt || anonKey;
-        if (anonKey) headers['apikey'] = anonKey;
-        if (bearer) headers['Authorization'] = `Bearer ${bearer}`;
+      const isSupabaseFn = /\.supabase\.co\/functions\/v1\//i.test(String(targetUrl || ''));
+      if (isSupabaseFn) {
+        const anonKey = (state.cloudConfig?.key || '').trim() || SUPABASE_PROXY_ANON_KEY;
+        const bearerToken = (state.userAuth?.accessToken || '').trim() || anonKey;
+        headers['apikey'] = anonKey;
+        headers['Authorization'] = `Bearer ${bearerToken}`;
       }
       return headers;
-    }
-
-    function formatProxyNetworkError(proxyUrl, err) {
-      if (err?.name === 'AbortError') {
-        return 'انتهت مهلة الاتصال بالخادم الوسيط (Timeout). حاول مرة أخرى أو تحقق من استجابة الخادم.';
-      }
-      const proto = (typeof window !== 'undefined' && window.location && window.location.protocol) ? window.location.protocol : '';
-      const isLocalFile = proto === 'file:' || proto === 'content:';
-      const supaHint = isSupabaseProxyUrl(proxyUrl)
-        ? ' وإذا كانت دالة Supabase مفعّلاً بها Verify JWT فتأكد من إرسال ترويسات CORS (authorization, apikey, content-type) ومفتاح Anon أو تعطيل Verify JWT.'
-        : '';
-      if (isLocalFile) {
-        return `تعذر الاتصال بالخادم الوسيط (Failed to fetch): الصفحة مفتوحة محلياً عبر (${proto}) مما قد يمنع طلبات CORS. افتح التطبيق عبر رابط HTTPS أو خادم محلي وتأكد من تفعيل CORS في الخادم الوسيط.${supaHint}`;
-      }
-      return `تعذر الاتصال الشبكي بالخادم الوسيط (Failed to fetch): تحقق من صحة رابط Backend Proxy، وتفعيل CORS (Access-Control-Allow-Origin وOPTIONS)، واتصالك بالإنترنت.${supaHint}`;
     }
 
 
@@ -6332,9 +6716,6 @@ CREATE POLICY "Users manage own conversations" ON public.nawah_conversations
     });
 
     async function callGeminiAPI(promptText, modelId, persona, historyMessages, ragHits = [], attachment = null, onStreamChunk = null, nluAnalysis = null, memoryContext = null, skillContext = null, evolutionContext = null, externalKnowledgeContext = null) {
-      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-        throw new Error('لا يوجد اتصال بالإنترنت حالياً. تحقق من الشبكة ثم أعد المحاولة.');
-      }
       const ragBlock = ragHits.length
         ? '\n\n<rag_context>\n' + ragHits.map((h, i) => `[${i + 1}] (${h.source || h.domain}) ${h.title}: ${h.text}`).join('\n') + '\n</rag_context>'
         : '';
@@ -6405,29 +6786,21 @@ CREATE POLICY "Users manage own conversations" ON public.nawah_conversations
         try {
           pRes = await fetchWithTimeout(proxyUrl, {
             method: 'POST',
-            mode: 'cors',
-            headers: buildBackendProxyHeaders(proxyUrl),
+            headers: getBackendProxyHeaders(proxyUrl),
             body: JSON.stringify({ model: validModel, ...makePayload(useSearch) })
           }, 30000);
         } catch (netErr) {
-          throw new Error(formatProxyNetworkError(proxyUrl, netErr));
-        }
-        const rawBody = await pRes.text().catch(() => '');
-        let pData = {};
-        try { pData = rawBody ? JSON.parse(rawBody) : {}; } catch (e) { pData = {}; }
-        if (!pRes.ok) {
-          const errMsg = typeof pData?.error === 'string'
-            ? pData.error
-            : (pData?.error?.message || pData?.message || pData?.msg || '');
-          if (pRes.status === 401 && isSupabaseProxyUrl(proxyUrl)) {
-            throw new Error(`رفضت دالة Supabase الطلب لعدم توفر مصادقة JWT صالحة (401). أدخل مفتاح Supabase Anon Public Key في إعدادات المزامنة السحابية أو سجّل الدخول عبر Supabase Auth، أو عطّل Verify JWT للدالة.${errMsg ? ' (' + redactSecrets(errMsg) + ')' : ''}`);
+          if (netErr?.name === 'AbortError') {
+            throw new Error('انتهت مهلة الاتصال بخادم الوكيل (30 ثانية).');
           }
-          throw new Error(errMsg ? redactSecrets(errMsg) : formatGeminiHttpError(pRes.status));
+          throw new Error('تعذر الوصول إلى خادم الوكيل عبر الشبكة (تحقق من CORS أو صحة الرابط أو اتصال الإنترنت).');
         }
+        const pData = await pRes.json().catch(() => ({}));
+        if (!pRes.ok) throw new Error(pData?.error?.message || pData?.error || pData?.message || formatGeminiHttpError(pRes.status));
         const partsArr = pData?.candidates?.[0]?.content?.parts || [];
-        const text = pData.text || partsArr.filter(p => !p.thought && p.text).map(p => p.text).join('') || (!Object.keys(pData).length ? rawBody.trim() : '');
+        const text = pData.text || partsArr.filter(p => !p.thought && p.text).map(p => p.text).join('') || '';
         if (onStreamChunk && text) onStreamChunk(text);
-        return { text: text || 'لم يتم إرجاع نص من النموذج.', tokens: pData.tokens || pData?.usageMetadata?.totalTokenCount || 300, sources: pData.sources || [] };
+        return { text: text || 'لم يتم إرجاع نص من النموذج.', tokens: pData.tokens || 300, sources: pData.sources || [] };
       }
 
       if (!key) return null;
@@ -6832,6 +7205,22 @@ CREATE POLICY "Users manage own conversations" ON public.nawah_conversations
           selfEvalSummary = seResult.summary;
         }
         thread.messages.push({ role: 'ai', text: redactSecrets(replyText), sources, autoSearched: Boolean(autoWebTriggered && sources.length), usedSkillId: skillContext?.skill?.id || '', usedSkillName: skillContext?.skill?.name || '', feedback: null, correctionId: '', selfEval: selfEvalSummary });
+        if (typeof NawahLearningSync !== 'undefined') {
+          NawahLearningSync.logChatTurn({
+            thread,
+            messageIndex: thread.messages.length - 1,
+            userPrompt: finalPrompt,
+            aiResponse: replyText,
+            modelId: thread.model,
+            skillId: skillContext?.skill?.id || '',
+            persona: thread.persona,
+            ragHitsCount: Array.isArray(ragHits) ? ragHits.length : 0,
+            memoryHitsCount: Array.isArray(memoryContext?.items) ? memoryContext.items.length : 0,
+            webSearchUsed: Boolean(autoWebTriggered && sources.length),
+            tokensUsed: usedTokens
+          });
+          NawahLearningSync.syncConversation(thread);
+        }
         updateCredits(-5, usedTokens);
         addActivity(`محادثة: ${thread.title}`, 'chat');
       } catch (err) {
@@ -7525,7 +7914,7 @@ CREATE POLICY "Users manage own conversations" ON public.nawah_conversations
           try {
             let rawCode = '';
             let tok = 220;
-            if ((state.geminiApiKey && state.geminiApiKey.trim()) || resolveBackendProxyUrl()) {
+            if (state.geminiApiKey && state.geminiApiKey.trim()) {
               const out = await callGeminiAPI(`المهمة: ${task} بلغة ${lang}. الوصف: ${prompt}. أعد الكود فقط بشكل نظيف.`, 'gemini-2.5-flash', 'مبرمج خبير', [{ role: 'user', text: `المهمة: ${task} بلغة ${lang}. الوصف: ${prompt}. أعد الكود فقط بشكل واضح.` }]);
               rawCode = out.text;
               tok = out.tokens;
@@ -7673,10 +8062,7 @@ CREATE POLICY "Users manage own conversations" ON public.nawah_conversations
       };
       document.getElementById('headerApiBtn')?.addEventListener('click', openApiModalHandler);
       document.getElementById('openApiModalBtn').addEventListener('click', () => {
-        document.getElementById('geminiKeyInput').value = state.geminiApiKey || '';
-        if (document.getElementById('tavilyKeyInput')) document.getElementById('tavilyKeyInput').value = state.tavilyApiKey || '';
-        document.getElementById('backendProxyInput').value = state.backendProxyUrl || '';
-        document.getElementById('apiKeyModal').classList.remove('hidden');
+        switchView('settings');
       });
       document.getElementById('closeApiModalBtn').addEventListener('click', () => document.getElementById('apiKeyModal').classList.add('hidden'));
       document.getElementById('cancelApiModalBtn').addEventListener('click', () => document.getElementById('apiKeyModal').classList.add('hidden'));
@@ -7691,62 +8077,58 @@ CREATE POLICY "Users manage own conversations" ON public.nawah_conversations
       });
       document.getElementById('testGeminiKeyBtn')?.addEventListener('click', async () => {
         const testKey = (document.getElementById('geminiKeyInput').value || '').trim();
-        const rawProxy = (document.getElementById('backendProxyInput')?.value || '').trim();
-        const testProxy = resolveBackendProxyUrl(rawProxy);
+        const testProxy = (document.getElementById('backendProxyInput')?.value || '').trim();
         const box = document.getElementById('apiTestResult');
         if (!box) return;
         box.classList.remove('hidden', 'bg-emerald-500/10', 'border-emerald-500/30', 'text-emerald-400', 'bg-rose-500/10', 'border-rose-500/30', 'text-rose-400');
-        if (rawProxy && !testProxy) {
+        if (!testKey && !testProxy) {
           box.className = 'text-xs p-2.5 rounded-xl border bg-rose-500/10 border-rose-500/30 text-rose-400';
-          box.textContent = 'رابط Backend Proxy غير صالح: يجب أن يبدأ بـ https:// (أو http://localhost للتشغيل المحلي أو مسار نسبي /).';
+          box.textContent = 'أدخل مفتاح Gemini API أو رابط خادم الوكيل (Backend Proxy) أولاً للاختبار.';
           return;
         }
-        if (!testProxy && !testKey) {
-          box.className = 'text-xs p-2.5 rounded-xl border bg-rose-500/10 border-rose-500/30 text-rose-400';
-          box.textContent = 'أدخل مفتاح Gemini API أو رابط Backend Proxy أولاً للاختبار.';
-          return;
-        }
-        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-          box.className = 'text-xs p-2.5 rounded-xl border bg-rose-500/10 border-rose-500/30 text-rose-400';
-          box.textContent = '❌ لا يوجد اتصال بالإنترنت حالياً.';
-          return;
-        }
-        box.className = 'text-xs p-2.5 rounded-xl border bg-indigo-500/10 border-indigo-500/30 text-indigo-300';
+
         if (testProxy) {
-          box.textContent = 'جاري اختبار الاتصال بالخادم الوسيط (Backend Proxy)...';
+          const isValidProxy = /^(https:\/\/|\/|http:\/\/(localhost|127\.0\.0\.1)(:|\/|$))/i.test(testProxy);
+          if (!isValidProxy) {
+            box.className = 'text-xs p-2.5 rounded-xl border bg-rose-500/10 border-rose-500/30 text-rose-400';
+            box.textContent = '❌ رابط خادم الوكيل يجب أن يبدأ بـ https:// (أو http://localhost للتطوير المحلي).';
+            return;
+          }
+          box.className = 'text-xs p-2.5 rounded-xl border bg-indigo-500/10 border-indigo-500/30 text-indigo-300';
+          box.textContent = 'جاري اختبار الاتصال الفعلي بخادم الوكيل (Backend Proxy)...';
           try {
-            const targetModel = normalizeModelId(document.getElementById('modelSelect')?.value || 'gemini-3.5-flash-lite');
+            const targetModel = 'gemini-3.5-flash-lite';
             let r;
             try {
               r = await fetchWithTimeout(testProxy, {
                 method: 'POST',
-                mode: 'cors',
-                headers: buildBackendProxyHeaders(testProxy),
+                headers: getBackendProxyHeaders(testProxy),
                 body: JSON.stringify({ model: targetModel, contents: [{ role: 'user', parts: [{ text: 'قل مرحباً باختصار' }] }] })
-              }, 20000);
+              }, 15000);
             } catch (netErr) {
-              throw new Error(formatProxyNetworkError(testProxy, netErr));
-            }
-            const rawBody = await r.text().catch(() => '');
-            let d = {};
-            try { d = rawBody ? JSON.parse(rawBody) : {}; } catch (e) { d = {}; }
-            if (!r.ok) {
-              const errMsg = typeof d?.error === 'string' ? d.error : (d?.error?.message || d?.message || d?.msg || '');
-              if (r.status === 401 && isSupabaseProxyUrl(testProxy)) {
-                throw new Error(`رفضت دالة Supabase الطلب لعدم توفر مصادقة JWT صالحة (401). أدخل مفتاح Supabase Anon Public Key في إعدادات المزامنة السحابية أو سجّل الدخول عبر Supabase Auth، أو عطّل Verify JWT للدالة.${errMsg ? ' (' + redactSecrets(errMsg) + ')' : ''}`);
+              if (netErr?.name === 'AbortError') {
+                throw new Error('انتهت مهلة الاتصال بخادم الوكيل (15 ثانية).');
               }
-              throw new Error(errMsg ? redactSecrets(errMsg) : formatGeminiHttpError(r.status));
+              throw new Error('تعذر الوصول إلى خادم الوكيل عبر الشبكة (قد يكون بسبب CORS أو حجب الشبكة أو عدم صحة الرابط).');
+            }
+            const d = await r.json().catch(() => ({}));
+            if (!r.ok) {
+              const serverMsg = d?.error?.message || d?.error || d?.message || '';
+              throw new Error(serverMsg ? `HTTP ${r.status}: ${serverMsg}` : formatGeminiHttpError(r.status));
             }
             const partsArr = d?.candidates?.[0]?.content?.parts || [];
-            const reply = d.text || partsArr.filter(p => !p.thought && p.text).map(p => p.text).join('') || (!Object.keys(d).length && rawBody.trim() ? rawBody.trim() : 'OK');
+            const reply = d?.text || partsArr.filter(p => !p.thought && p.text).map(p => p.text).join('') || 'OK';
             box.className = 'text-xs p-2.5 rounded-xl border bg-emerald-500/10 border-emerald-500/30 text-emerald-400';
-            box.textContent = `✅ الاتصال بالخادم الوسيط نجح (${targetModel})! الرد: ${String(reply).slice(0, 80)}`;
+            box.textContent = `✅ الاتصال بخادم الوكيل نجح (HTTP ${r.status})! الرد: ${String(reply).slice(0, 80)}`;
+            return;
           } catch (err) {
             box.className = 'text-xs p-2.5 rounded-xl border bg-rose-500/10 border-rose-500/30 text-rose-400';
-            box.textContent = `❌ ${redactSecrets(err.message || 'فشل الاتصال بالخادم الوسيط')}`;
+            box.textContent = `❌ ${redactSecrets(err.message)}`;
+            return;
           }
-          return;
         }
+
+        box.className = 'text-xs p-2.5 rounded-xl border bg-indigo-500/10 border-indigo-500/30 text-indigo-300';
         box.textContent = 'جاري اختبار الاتصال بـ Google Gemini API...';
         try {
           let targetModel = 'gemini-3.5-flash-lite';
@@ -8070,7 +8452,7 @@ const iv=setInterval(()=>{
         else if (q.includes('طوب') || q.includes('كرة') || q.includes('brick')) gType = 'bricks';
         else if (q.includes('جري') || q.includes('عقبات') || q.includes('قفز') || q.includes('run')) gType = 'runner';
 
-        if (((state.geminiApiKey && state.geminiApiKey.trim()) || resolveBackendProxyUrl()) && prompt) {
+        if (state.geminiApiKey && state.geminiApiKey.trim() && prompt) {
           showToast('جاري بناء اللعبة عبر Gemini API...', 'info');
           try {
             const out = await callGeminiAPI(`أنشئ لعبة HTML5 Canvas كاملة في ملف HTML واحد قابل للتشغيل فوراً بدون مكتبات خارجية. الفكرة: ${prompt}. الصعوبة: ${diff}. أعد كود HTML الكامل فقط بدون شرح.`, 'gemini-2.5-flash-lite', 'مطور ألعاب محترف', [{ role: 'user', text: `أنشئ لعبة HTML5 Canvas كاملة في ملف HTML واحد: ${prompt}` }]);
@@ -8347,8 +8729,8 @@ const iv=setInterval(()=>{
       });
 
       document.getElementById('supaSignInBtn')?.addEventListener('click', async () => {
-        const url = (state.cloudConfig?.url || document.getElementById('cloudUrlInput')?.value || '').trim().replace(/\/$/, '');
-        const key = (state.cloudConfig?.key || document.getElementById('cloudKeyInput')?.value || '').trim();
+        const url = (state.cloudConfig?.url || document.getElementById('cloudUrlInput')?.value || SUPABASE_PROJECT_URL).trim().replace(/\/$/, '');
+        const key = (state.cloudConfig?.key || document.getElementById('cloudKeyInput')?.value || SUPABASE_PROXY_ANON_KEY).trim();
         const email = document.getElementById('supaAuthEmail').value.trim();
         const password = document.getElementById('supaAuthPass').value;
         if (!url || !key || !email || !password) { showToast('أدخل رابط Supabase ومفتاح Anon والبريد وكلمة المرور', 'warn'); return; }
@@ -8360,18 +8742,29 @@ const iv=setInterval(()=>{
           }, 6000);
           const data = await res.json();
           if (!res.ok) throw new Error(data.error_description || data.msg || `HTTP ${res.status}`);
-          state.userAuth = { email, accessToken: data.access_token || '', userId: data.user?.id || email };
+          const expiresAt = data.expires_in ? (Date.now() + Number(data.expires_in) * 1000) : 0;
+          state.userAuth = { email, accessToken: data.access_token || '', refreshToken: data.refresh_token || '', expiresAt, userId: data.user?.id || email };
+          saveSupabaseSession(state.userAuth);
+          saveState();
           NawahMemoryEngine.switchUser(state.userAuth.userId);
           renderChatThreads(); renderChatMessages(); renderMemoryManager();
+          if (typeof syncSettingsViewUI === 'function') syncSettingsViewUI();
           showToast('تم تسجيل الدخول عبر Supabase Auth وتفعيل عزل RLS!', 'success');
+          if (typeof NawahLearningSync !== 'undefined') {
+            NawahLearningSync.migrateLocalData().then(m => {
+              if (m?.ok && (m.syncedThreads || m.syncedMemories || m.syncedCorrections)) {
+                showToast(`تمت مزامنة ${m.syncedThreads} محادثة و${m.syncedMemories} ذاكرة مع Supabase بأمان`, 'info');
+              }
+            });
+          }
         } catch (err) {
           showToast('فشل تسجيل الدخول: ' + err.message, 'warn');
         }
       });
 
       document.getElementById('supaSignUpBtn')?.addEventListener('click', async () => {
-        const url = (state.cloudConfig?.url || document.getElementById('cloudUrlInput')?.value || '').trim().replace(/\/$/, '');
-        const key = (state.cloudConfig?.key || document.getElementById('cloudKeyInput')?.value || '').trim();
+        const url = (state.cloudConfig?.url || document.getElementById('cloudUrlInput')?.value || SUPABASE_PROJECT_URL).trim().replace(/\/$/, '');
+        const key = (state.cloudConfig?.key || document.getElementById('cloudKeyInput')?.value || SUPABASE_PROXY_ANON_KEY).trim();
         const email = document.getElementById('supaAuthEmail').value.trim();
         const password = document.getElementById('supaAuthPass').value;
         if (!url || !key || !email || !password) { showToast('أدخل رابط Supabase ومفتاح Anon والبريد وكلمة المرور', 'warn'); return; }
@@ -8673,6 +9066,15 @@ const iv=setInterval(()=>{
         if (thread && thread.messages[activeCorrectionTarget.msgIdx]) {
           thread.messages[activeCorrectionTarget.msgIdx].correctionId = res.item.id;
           saveState();
+        }
+        if (typeof NawahLearningSync !== 'undefined') {
+          NawahLearningSync.logCorrection({
+            threadId: activeCorrectionTarget.threadId,
+            msgIdx: activeCorrectionTarget.msgIdx,
+            userQuestion: activeCorrectionTarget.userQuestion,
+            aiResponse: activeCorrectionTarget.aiResponse,
+            correctionText: corrText
+          });
         }
         closeCorrectionModal();
         renderChatMessages();
@@ -10009,7 +10411,7 @@ const iv=setInterval(()=>{
         const prompt = `بناءً على محتوى الملف (${currentAnalyzedFile.name}) فقط:\n${questionText}${statsNote}\n\nمحتوى الملف:\n${currentAnalyzedFile.text.slice(0, 14000)}`;
         try {
           let ans = '';
-          if ((state.geminiApiKey && state.geminiApiKey.trim()) || resolveBackendProxyUrl()) {
+          if (state.geminiApiKey && state.geminiApiKey.trim()) {
             const r = await callGeminiAPI(prompt, 'gemini-2.5-flash-lite', 'محلل بيانات ومستندات خبير', [{ role: 'user', text: prompt }]);
             ans = r.text;
           } else {
@@ -10147,7 +10549,7 @@ const iv=setInterval(()=>{
         consoleEl.innerHTML = '<div class="text-sky-400 text-xs font-bold">⏳ جاري تحليل وشرح الكود...</div>';
         const prompt = `اشرح هذا الكود المكتوب بلغة ${lang} بالتفصيل: الهدف العام، شرح الدوال والخطوات الرئيسية، والتعقيد الزمني إن وجد:\n\n${code.slice(0, 8000)}`;
         try {
-          const out = ((state.geminiApiKey && state.geminiApiKey.trim()) || resolveBackendProxyUrl())
+          const out = (state.geminiApiKey && state.geminiApiKey.trim())
             ? (await callGeminiAPI(prompt, 'gemini-2.5-flash-lite', 'مبرمج خبير', [{ role: 'user', text: prompt }])).text
             : await callFreePublicAI(prompt, 'مبرمج خبير', [{ role: 'user', text: prompt }]);
           consoleEl.innerHTML = `<div class="prose prose-sm dark:prose-invert max-w-none text-xs leading-relaxed">${formatAiText(redactSecrets(out))}</div>`;
@@ -10174,7 +10576,7 @@ const iv=setInterval(()=>{
 
 ${code.slice(0, 8000)}`;
         try {
-          const out = ((state.geminiApiKey && state.geminiApiKey.trim()) || resolveBackendProxyUrl())
+          const out = (state.geminiApiKey && state.geminiApiKey.trim())
             ? (await callGeminiAPI(prompt, 'gemini-2.5-flash-lite', 'مبرمج خبير ومراجع أمني', [{ role: 'user', text: prompt }])).text
             : await callFreePublicAI(prompt, 'مبرمج خبير', [{ role: 'user', text: prompt }]);
           const codeMatch = out.match(/```[a-zA-Z0-9+#]*\n([\s\S]*?)```/);
@@ -10211,7 +10613,7 @@ ${code.slice(0, 8000)}`;
         consoleEl.innerHTML = localBox + '<div class="text-sky-400 text-xs font-bold mt-2">⏳ جاري تحليل المعمارية عبر الذكاء الاصطناعي...</div>';
         const prompt = `حلّل بنية المشروع البرمجي التالي: حدد المعمارية، نقاط الدخول، الاعتماديات، وأي مشاكل أو تحسينات مقترحة.\nشجرة الملفات:\n${treeText}\n\nمقتطفات من الملفات:\n${samples}`;
         try {
-          const out = ((state.geminiApiKey && state.geminiApiKey.trim()) || resolveBackendProxyUrl())
+          const out = (state.geminiApiKey && state.geminiApiKey.trim())
             ? (await callGeminiAPI(prompt, 'gemini-2.5-flash-lite', 'مهندس برمجيات ومعماري أنظمة', [{ role: 'user', text: prompt }])).text
             : await callFreePublicAI(prompt, 'مهندس برمجيات', [{ role: 'user', text: prompt }]);
           consoleEl.innerHTML = localBox + `<div class="p-3 rounded-xl bg-slate-50 dark:bg-[#151a24] border border-slate-200 dark:border-white/[0.08] text-xs leading-relaxed">${formatAiText(redactSecrets(out))}</div>`;
@@ -10353,6 +10755,10 @@ ${code.slice(0, 8000)}`;
             });
             let refreshing = false;
             navigator.serviceWorker.addEventListener('controllerchange', () => {
+              if (window.__nawahOAuthInProgress || window.location.hash.includes('access_token=') || window.location.search.includes('code=')) {
+                window.__nawahDeferredSwReload = true;
+                return;
+              }
               if (refreshing) return;
               refreshing = true;
               try {
@@ -11957,6 +12363,365 @@ ${externalKnowledgeItems.length ? 'معلومات معتمدة: ' + externalKnow
         return false;
       }
     };
-</script>
+
+    // ==================== UNIFIED SETTINGS & GOOGLE ONE-CLICK AUTH ====================
+    function syncSettingsViewUI() {
+      const badge = document.getElementById('settingsAuthStatusBadge');
+      const outBtn = document.getElementById('settingsSignOutBtn');
+      if (badge) {
+        if (state.userAuth?.accessToken && state.userAuth?.email) {
+          badge.textContent = `متصل: ${state.userAuth.email}`;
+          badge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400';
+        } else {
+          badge.textContent = 'جلسة محلية (غير مسجل الدخول)';
+          badge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-slate-100 dark:bg-[#151a24] border border-slate-200 dark:border-white/[0.08] text-slate-500 dark:text-slate-300';
+        }
+      }
+      if (outBtn) outBtn.classList.toggle('hidden', !state.userAuth?.accessToken);
+      const pEl = document.getElementById('settingsProxyUrlInput');
+      const gEl = document.getElementById('settingsGeminiKeyInput');
+      const tEl = document.getElementById('settingsTavilyKeyInput');
+      if (pEl) pEl.value = state.backendProxyUrl || '';
+      if (gEl) gEl.value = state.geminiApiKey || '';
+      if (tEl) tEl.value = state.tavilyApiKey || '';
+      const cuEl = document.getElementById('settingsCloudUrlInput');
+      const ckEl = document.getElementById('settingsCloudKeyInput');
+      if (cuEl) cuEl.value = state.cloudConfig?.url || SUPABASE_PROJECT_URL;
+      if (ckEl) ckEl.value = state.cloudConfig?.key || '';
+      if (typeof NawahMemoryEngine !== 'undefined') {
+        const cfg = NawahMemoryEngine.ensureConfig();
+        const eChk = document.getElementById('settingsMemEnabledChk');
+        const aChk = document.getElementById('settingsMemAutoExtractChk');
+        const iChk = document.getElementById('settingsMemInjectChk');
+        if (eChk) eChk.checked = Boolean(cfg.enabled);
+        if (aChk) aChk.checked = Boolean(cfg.autoExtract);
+        if (iChk) iChk.checked = Boolean(cfg.injectContext);
+      }
+    }
+
+    function getNawahCanonicalRedirectUrl() {
+      const cleanPath = window.location.pathname === '/index.html' ? '/' : window.location.pathname;
+      return window.location.origin + cleanPath;
+    }
+
+    async function restoreSupabaseSession() {
+      const saved = loadSupabaseSession();
+      if (!saved?.accessToken && !state.userAuth?.accessToken) return false;
+      const baseUrl = (state.cloudConfig?.url || SUPABASE_PROJECT_URL).trim().replace(/\/$/, '');
+      const anonKey = (state.cloudConfig?.key || SUPABASE_PROXY_ANON_KEY).trim();
+      let currentAuth = {
+        email: state.userAuth?.email || saved?.email || '',
+        accessToken: state.userAuth?.accessToken || saved?.accessToken || '',
+        refreshToken: state.userAuth?.refreshToken || saved?.refreshToken || '',
+        expiresAt: Number(state.userAuth?.expiresAt || saved?.expiresAt || 0),
+        userId: state.userAuth?.userId || saved?.userId || ''
+      };
+
+      try {
+        // Refresh if expired or within 60s of expiry and refresh_token is available
+        if (currentAuth.refreshToken && currentAuth.expiresAt && Date.now() >= (currentAuth.expiresAt - 60000)) {
+          const refRes = await fetchWithTimeout(`${baseUrl}/auth/v1/token?grant_type=refresh_token`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'apikey': anonKey },
+            body: JSON.stringify({ refresh_token: currentAuth.refreshToken })
+          }, 7000);
+          if (refRes.ok) {
+            const refData = await refRes.json().catch(() => ({}));
+            if (refData?.access_token) {
+              currentAuth = {
+                email: refData.user?.email || currentAuth.email,
+                accessToken: refData.access_token,
+                refreshToken: refData.refresh_token || currentAuth.refreshToken,
+                expiresAt: refData.expires_in ? (Date.now() + Number(refData.expires_in) * 1000) : 0,
+                userId: refData.user?.id || currentAuth.userId
+              };
+            }
+          }
+        }
+
+        const res = await fetchWithTimeout(`${baseUrl}/auth/v1/user`, {
+          headers: { 'apikey': anonKey, 'Authorization': `Bearer ${currentAuth.accessToken}` }
+        }, 7000);
+
+        if (res.status === 401 || res.status === 403) {
+          clearSupabaseSession();
+          state.userAuth = { email: '', accessToken: '', refreshToken: '', expiresAt: 0, userId: '' };
+          if (typeof NawahMemoryEngine !== 'undefined') NawahMemoryEngine.switchUser('local_default');
+          saveState();
+          syncSettingsViewUI();
+          return false;
+        }
+
+        if (res.ok) {
+          const user = await res.json().catch(() => ({}));
+          if (user?.id) {
+            currentAuth.email = user.email || currentAuth.email;
+            currentAuth.userId = user.id;
+          }
+        }
+
+        state.userAuth = currentAuth;
+        saveSupabaseSession(currentAuth);
+        if (currentAuth.userId && typeof NawahMemoryEngine !== 'undefined') NawahMemoryEngine.switchUser(currentAuth.userId);
+        saveState();
+        syncSettingsViewUI();
+        if (typeof renderMemoryManager === 'function') renderMemoryManager();
+        return true;
+      } catch (e) {
+        // Offline or transient network error: keep local restored session intact
+        state.userAuth = currentAuth;
+        syncSettingsViewUI();
+        return Boolean(currentAuth.accessToken);
+      }
+    }
+
+    async function handleSupabaseOAuthCallback() {
+      const hash = window.location.hash || '';
+      const search = window.location.search || '';
+      const hasHashOAuth = hash.includes('access_token=') || hash.includes('error_description=') || hash.includes('error=');
+      const hasSearchOAuth = search.includes('code=') || search.includes('error_description=') || search.includes('error=');
+      if (!hasHashOAuth && !hasSearchOAuth) {
+        await restoreSupabaseSession();
+        return;
+      }
+
+      window.__nawahOAuthInProgress = true;
+      const hashParams = new URLSearchParams(hash.replace(/^#/, ''));
+      const searchParams = new URLSearchParams(search.replace(/^\?/, ''));
+
+      const cleanOAuthUrl = () => {
+        ['code', 'state', 'error', 'error_code', 'error_description'].forEach(k => searchParams.delete(k));
+        const remainingSearch = searchParams.toString();
+        const nextUrl = window.location.pathname + (remainingSearch ? `?${remainingSearch}` : '');
+        history.replaceState(null, '', nextUrl);
+      };
+
+      try {
+        const errDesc = hashParams.get('error_description') || searchParams.get('error_description') || hashParams.get('error') || searchParams.get('error');
+        if (errDesc) {
+          showToast('تعذر إتمام الربط مع Google: ' + decodeURIComponent(errDesc), 'warn');
+          cleanOAuthUrl();
+          return;
+        }
+
+        const accessToken = hashParams.get('access_token');
+        const refreshToken = hashParams.get('refresh_token') || '';
+        const expiresIn = Number(hashParams.get('expires_in') || 0);
+        const pkceCode = searchParams.get('code');
+
+        if (!accessToken && pkceCode) {
+          cleanOAuthUrl();
+          showToast('تم استلام رمز PKCE؛ يرجى ضبط تدفق Supabase OAuth على Implicit أو إضافة معالج PKCE على الخادم.', 'warn');
+          return;
+        }
+
+        if (!accessToken) return;
+
+        const baseUrl = (state.cloudConfig?.url || SUPABASE_PROJECT_URL).trim().replace(/\/$/, '');
+        const anonKey = (state.cloudConfig?.key || SUPABASE_PROXY_ANON_KEY).trim();
+        cleanOAuthUrl();
+
+        const res = await fetchWithTimeout(`${baseUrl}/auth/v1/user`, {
+          headers: { 'apikey': anonKey, 'Authorization': `Bearer ${accessToken}` }
+        }, 7000);
+        const user = await res.json().catch(() => ({}));
+        if (!res.ok || !user?.id) throw new Error(user?.msg || user?.error_description || `HTTP ${res.status}`);
+
+        const expiresAt = expiresIn ? (Date.now() + expiresIn * 1000) : 0;
+        state.userAuth = {
+          email: user.email || 'Google User',
+          accessToken,
+          refreshToken,
+          expiresAt,
+          userId: user.id
+        };
+        saveSupabaseSession(state.userAuth);
+        if (typeof NawahMemoryEngine !== 'undefined') NawahMemoryEngine.switchUser(user.id);
+        saveState();
+        renderChatThreads(); renderChatMessages(); syncSettingsViewUI();
+        if (typeof renderMemoryManager === 'function') renderMemoryManager();
+        showToast(`تم تأكيد الدخول بحساب Google (${state.userAuth.email}) بنجاح!`, 'success');
+        if (typeof NawahLearningSync !== 'undefined') {
+          NawahLearningSync.migrateLocalData();
+        }
+      } catch (err) {
+        showToast('تعذر التحقق من جلسة Google: ' + err.message, 'warn');
+      } finally {
+        window.__nawahOAuthInProgress = false;
+        if (window.__nawahDeferredSwReload) {
+          window.__nawahDeferredSwReload = false;
+          setTimeout(() => window.location.reload(), 150);
+        }
+      }
+    }
+
+    document.getElementById('settingsGoogleLoginBtn')?.addEventListener('click', () => {
+      document.getElementById('settingsGoogleConfirmBox')?.classList.remove('hidden');
+    });
+    document.getElementById('settingsGoogleConfirmCancelBtn')?.addEventListener('click', () => {
+      document.getElementById('settingsGoogleConfirmBox')?.classList.add('hidden');
+    });
+    document.getElementById('settingsGoogleConfirmGoBtn')?.addEventListener('click', () => {
+      const baseUrl = (state.cloudConfig?.url || SUPABASE_PROJECT_URL).trim().replace(/\/$/, '');
+      const redirectTo = getNawahCanonicalRedirectUrl();
+      try { sessionStorage.setItem('nawah_oauth_redirect_to_v1', redirectTo); } catch (e) {}
+      const oauthUrl = `${baseUrl}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(redirectTo)}`;
+      window.location.href = oauthUrl;
+    });
+
+    document.getElementById('settingsSignInBtn')?.addEventListener('click', async () => {
+      const email = (document.getElementById('settingsAuthEmail')?.value || '').trim();
+      const pass = document.getElementById('settingsAuthPass')?.value || '';
+      if (!email || !pass) { showToast('أدخل البريد الإلكتروني وكلمة المرور', 'warn'); return; }
+      const url = (state.cloudConfig?.url || SUPABASE_PROJECT_URL).trim().replace(/\/$/, '');
+      const key = (state.cloudConfig?.key || SUPABASE_PROXY_ANON_KEY).trim();
+      try {
+        const res = await fetchWithTimeout(`${url}/auth/v1/token?grant_type=password`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'apikey': key },
+          body: JSON.stringify({ email, password: pass })
+        }, 7000);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error_description || data.msg || `HTTP ${res.status}`);
+        const expiresAt = data.expires_in ? (Date.now() + Number(data.expires_in) * 1000) : 0;
+        state.userAuth = { email, accessToken: data.access_token || '', refreshToken: data.refresh_token || '', expiresAt, userId: data.user?.id || email };
+        saveSupabaseSession(state.userAuth);
+        if (typeof NawahMemoryEngine !== 'undefined') NawahMemoryEngine.switchUser(state.userAuth.userId);
+        saveState();
+        renderChatThreads(); renderChatMessages(); syncSettingsViewUI();
+        if (typeof renderMemoryManager === 'function') renderMemoryManager();
+        showToast('تم تسجيل الدخول وتفعيل المزامنة السحابية!', 'success');
+        if (typeof NawahLearningSync !== 'undefined') NawahLearningSync.migrateLocalData();
+      } catch (err) {
+        showToast('فشل تسجيل الدخول: ' + err.message, 'warn');
+      }
+    });
+
+    document.getElementById('settingsSignUpBtn')?.addEventListener('click', async () => {
+      const email = (document.getElementById('settingsAuthEmail')?.value || '').trim();
+      const pass = document.getElementById('settingsAuthPass')?.value || '';
+      if (!email || !pass) { showToast('أدخل البريد الإلكتروني وكلمة المرور', 'warn'); return; }
+      const url = (state.cloudConfig?.url || SUPABASE_PROJECT_URL).trim().replace(/\/$/, '');
+      const key = (state.cloudConfig?.key || SUPABASE_PROXY_ANON_KEY).trim();
+      try {
+        const res = await fetchWithTimeout(`${url}/auth/v1/signup`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'apikey': key },
+          body: JSON.stringify({ email, password: pass })
+        }, 7000);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error_description || data.msg || `HTTP ${res.status}`);
+        showToast('تم إنشاء الحساب بنجاح! تحقق من بريدك أو سجل الدخول الآن.', 'success');
+      } catch (err) {
+        showToast('فشل إنشاء الحساب: ' + err.message, 'warn');
+      }
+    });
+
+    document.getElementById('settingsSignOutBtn')?.addEventListener('click', async () => {
+      const prevToken = state.userAuth?.accessToken || '';
+      const baseUrl = (state.cloudConfig?.url || SUPABASE_PROJECT_URL).trim().replace(/\/$/, '');
+      const anonKey = (state.cloudConfig?.key || SUPABASE_PROXY_ANON_KEY).trim();
+      clearSupabaseSession();
+      state.userAuth = { email: '', accessToken: '', refreshToken: '', expiresAt: 0, userId: '' };
+      if (typeof NawahMemoryEngine !== 'undefined') NawahMemoryEngine.switchUser('local_default');
+      saveState();
+      renderChatThreads(); renderChatMessages(); syncSettingsViewUI();
+      if (typeof renderMemoryManager === 'function') renderMemoryManager();
+      showToast('تم تسجيل الخروج والعودة للجلسة المحلية', 'info');
+      if (prevToken) {
+        try {
+          await fetchWithTimeout(`${baseUrl}/auth/v1/logout`, {
+            method: 'POST',
+            headers: { 'apikey': anonKey, 'Authorization': `Bearer ${prevToken}` }
+          }, 4000);
+        } catch (e) {}
+      }
+    });
+
+    document.getElementById('settingsSaveApiBtn')?.addEventListener('click', () => {
+      state.backendProxyUrl = (document.getElementById('settingsProxyUrlInput')?.value || '').trim();
+      state.geminiApiKey = (document.getElementById('settingsGeminiKeyInput')?.value || '').trim();
+      state.tavilyApiKey = (document.getElementById('settingsTavilyKeyInput')?.value || '').trim();
+      saveState();
+      syncApiStatusUI();
+      showToast('تم حفظ إعدادات الاتصال بنجاح!', 'success');
+    });
+
+    document.getElementById('settingsClearApiBtn')?.addEventListener('click', () => {
+      state.geminiApiKey = '';
+      const gEl = document.getElementById('settingsGeminiKeyInput');
+      if (gEl) gEl.value = '';
+      saveState();
+      syncApiStatusUI();
+      showToast('تم مسح المفتاح المحلي (سيتم استخدام خادم الوكيل)', 'info');
+    });
+
+    document.getElementById('settingsTestProxyBtn')?.addEventListener('click', async () => {
+      const proxy = (document.getElementById('settingsProxyUrlInput')?.value || '').trim();
+      const box = document.getElementById('settingsApiTestResult');
+      if (!box) return;
+      if (!proxy) {
+        box.className = 'text-xs p-2.5 rounded-xl border bg-rose-500/10 border-rose-500/30 text-rose-400';
+        box.textContent = 'أدخل رابط خادم الوكيل أولاً.';
+        return;
+      }
+      box.className = 'text-xs p-2.5 rounded-xl border bg-indigo-500/10 border-indigo-500/30 text-indigo-300';
+      box.textContent = 'جاري اختبار الاتصال الفعلي بـ gemini-proxy...';
+      try {
+        const r = await fetchWithTimeout(proxy, {
+          method: 'POST',
+          headers: getBackendProxyHeaders(proxy),
+          body: JSON.stringify({ model: 'gemini-3.5-flash-lite', contents: [{ role: 'user', parts: [{ text: 'قل مرحباً باختصار' }] }] })
+        }, 15000);
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(d?.error?.message || d?.error || d?.message || `HTTP ${r.status}`);
+        const reply = d?.text || d?.candidates?.[0]?.content?.parts?.[0]?.text || 'OK';
+        box.className = 'text-xs p-2.5 rounded-xl border bg-emerald-500/10 border-emerald-500/30 text-emerald-400';
+        box.textContent = `✅ الاتصال نجح (HTTP ${r.status})! الرد: ${String(reply).slice(0, 80)}`;
+      } catch (err) {
+        box.className = 'text-xs p-2.5 rounded-xl border bg-rose-500/10 border-rose-500/30 text-rose-400';
+        box.textContent = `❌ ${redactSecrets(err.message)}`;
+      }
+    });
+
+    document.getElementById('settingsThemeToggleBtn')?.addEventListener('click', () => {
+      applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+    });
+
+    document.getElementById('settingsMemEnabledChk')?.addEventListener('change', (e) => {
+      if (typeof NawahMemoryEngine === 'undefined') return;
+      const cfg = NawahMemoryEngine.ensureConfig();
+      cfg.enabled = e.target.checked;
+      if (cfg.enabled) cfg.consentGiven = true;
+      saveState();
+      showToast(cfg.enabled ? 'تم تفعيل الذاكرة طويلة المدى' : 'تم إيقاف الذاكرة طويلة المدى', 'info');
+    });
+    document.getElementById('settingsMemAutoExtractChk')?.addEventListener('change', (e) => {
+      if (typeof NawahMemoryEngine !== 'undefined') { NawahMemoryEngine.ensureConfig().autoExtract = e.target.checked; saveState(); }
+    });
+    document.getElementById('settingsMemInjectChk')?.addEventListener('change', (e) => {
+      if (typeof NawahMemoryEngine !== 'undefined') { NawahMemoryEngine.ensureConfig().injectContext = e.target.checked; saveState(); }
+    });
+
+    document.getElementById('settingsSyncNowBtn')?.addEventListener('click', async () => {
+      if (typeof NawahLearningSync === 'undefined') return;
+      const res = await NawahLearningSync.migrateLocalData();
+      if (!res?.ok) {
+        showToast('سجّل الدخول أولاً (عبر Google أو البريد) للمزامنة مع Supabase', 'warn');
+        return;
+      }
+      showToast(`تمت المزامنة: ${res.syncedThreads} محادثة و${res.syncedMemories} ذاكرة`, 'success');
+    });
+    document.getElementById('settingsExportJsonBtn')?.addEventListener('click', () => {
+      document.getElementById('exportDbBtn')?.click();
+    });
+    document.getElementById('settingsCopySqlBtn')?.addEventListener('click', () => {
+      copyText(NAWAH_SUPABASE_RLS_SQL, 'تم نسخ كود SQL + سياسات RLS لـ Supabase');
+    });
+
+    handleSupabaseOAuthCallback();
+    syncSettingsViewUI();
+
+  </script>
 </body>
 </html>
